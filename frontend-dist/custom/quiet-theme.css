@@ -406,3 +406,72 @@ html body *::after {
 .login .submit:not(.is-loading):hover {
     background-color: #3F3F46;
 }
+
+/* 404 / 拦截 / 白名单提示页：统一成安静的说明卡片 */
+.error-number {
+    font-size: 4.5rem !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.02em;
+    text-shadow: none !important;
+    gap: 0.25rem !important;
+}
+.error-number span,
+.error-number .zero {
+    color: var(--el-text-color-primary) !important;
+    -webkit-text-fill-color: currentColor !important;
+}
+.error-image {
+    display: none !important;
+}
+.error-title,
+.status-title {
+    font-size: 1.5rem !important;
+    font-weight: 600 !important;
+    color: var(--el-text-color-primary) !important;
+}
+.not-found-content .action-btn,
+.blocked-content .action-btn,
+.whitelist-content .action-btn {
+    border-radius: 8px !important;
+    font-weight: 500 !important;
+    transition: background-color 0.15s ease, color 0.15s ease !important;
+}
+.not-found-content .primary-btn,
+.blocked-content .primary-btn,
+.whitelist-content .primary-btn {
+    background: var(--el-text-color-primary) !important;
+    color: var(--bg-color) !important;
+}
+.not-found-content .secondary-btn,
+.blocked-content .secondary-btn,
+.whitelist-content .secondary-btn {
+    background: transparent !important;
+    color: var(--el-text-color-regular) !important;
+    border: 1px solid var(--qt-border) !important;
+}
+.quick-link {
+    color: var(--el-text-color-secondary) !important;
+    background: transparent !important;
+    border: 1px solid var(--qt-border) !important;
+    border-radius: 8px !important;
+}
+.quick-link:hover {
+    color: var(--el-text-color-primary) !important;
+    border-color: var(--qt-border-strong) !important;
+    background: transparent !important;
+}
+.back-button-wrapper {
+    top: 16px !important;
+    right: 16px !important;
+}
+.back-button:hover {
+    background: var(--el-fill-color) !important;
+    color: var(--el-text-color-primary) !important;
+}
+.ban-icon,
+.exclamation-icon,
+.shield-icon,
+.clock-icon {
+    filter: none !important;
+    text-shadow: none !important;
+}
