@@ -370,3 +370,39 @@ html body *::after {
 .el-popper.is-light {
     box-shadow: none !important;
 }
+
+/* 主按钮：浅色模式墨黑，深色模式反转为浅灰底深色字 */
+.login .submit:not(.is-loading) {
+    width: 100% !important;
+    max-width: 480px;
+    height: 44px !important;
+    font-size: 1rem !important;
+    font-weight: 500 !important;
+    letter-spacing: 0.08em !important;
+    border-radius: 8px !important;
+    transition: background-color 0.15s ease !important;
+}
+@media (max-width: 768px) {
+    .login .submit:not(.is-loading) { width: 80% !important; }
+}
+.dark .el-button--primary {
+    --el-button-bg-color: #E4E4E7;
+    --el-button-border-color: #E4E4E7;
+    --el-button-text-color: #18181B;
+    --el-button-hover-bg-color: #FFFFFF;
+    --el-button-hover-border-color: #FFFFFF;
+    --el-button-hover-text-color: #18181B;
+    --el-button-active-bg-color: #D4D4D8;
+    --el-button-active-border-color: #D4D4D8;
+    --el-button-active-text-color: #18181B;
+}
+.dark .login .submit:not(.is-loading) {
+    background-color: #E4E4E7 !important;
+    color: #18181B !important;
+}
+.dark .login .submit:not(.is-loading):hover {
+    background-color: #FFFFFF !important;
+}
+.login .submit:not(.is-loading):hover {
+    background-color: #3F3F46;
+}
