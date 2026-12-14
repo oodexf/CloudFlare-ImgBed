@@ -1,0 +1,477 @@
+/*
+ * Quiet theme — 克制、中性的界面覆盖层（本 fork 自有文件，上游不会改动）。
+ *
+ * 由 functions/utils/customTheme.js 在每个 HTML 页面 <head> 末尾注入，
+ * 只覆盖视觉样式，不改动任何功能逻辑。删掉这个文件或注入那一行即可恢复原样。
+ *
+ * 结构：
+ *   1. 设计令牌（浅色 / 深色）——上游前端几乎所有颜色都走 CSS 变量
+ *   2. 全局：字体、背景壁纸、毛玻璃
+ *   3. 各页面的装饰效果（标题、登录卡片、上传卡片、提示页等）
+ */
+
+/* ========== 1. 设计令牌 ========== */
+
+:root {
+    --qt-font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB",
+        "Microsoft YaHei", "Noto Sans SC", "Helvetica Neue", Arial, sans-serif;
+    --qt-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+
+    /* 中性灰阶（zinc） */
+    --bg-color: #FAFAFA;
+    --admin-container-bg-color: #FAFAFA;
+    --el-bg-color-page: #FAFAFA;
+    --qt-surface: #FFFFFF;
+    --qt-border: #E4E4E7;
+    --qt-border-strong: #D4D4D8;
+
+    /* 主色：墨色，而非亮蓝 */
+    --primary-color: #18181B;
+    --primary-color-accent: #3F3F46;
+    --el-color-primary: #18181B;
+    --el-color-primary-rgb: 24, 24, 27;
+    --el-color-primary-light-3: #52525B;
+    --el-color-primary-light-5: #A1A1AA;
+    --el-color-primary-light-7: #D4D4D8;
+    --el-color-primary-light-8: #E4E4E7;
+    --el-color-primary-light-9: #F4F4F5;
+    --el-color-primary-dark-2: #000000;
+
+    --el-text-color-primary: #18181B;
+    --el-text-color-regular: #3F3F46;
+    --el-text-color-secondary: #71717A;
+    --el-text-color-placeholder: #A1A1AA;
+    --text-color: #18181B;
+    --text-color-secondary: #71717A;
+    --icon-color: #71717A;
+    --placeholder-color: #A1A1AA;
+    --login-input-icon-color: #A1A1AA;
+
+    --el-border-color: #D4D4D8;
+    --el-border-color-light: #E4E4E7;
+    --el-border-color-lighter: #E4E4E7;
+    --el-border-color-extra-light: #F4F4F5;
+    --el-fill-color: #F4F4F5;
+    --el-fill-color-light: #F7F7F8;
+    --el-fill-color-lighter: #FAFAFA;
+    --el-fill-color-blank: #FFFFFF;
+
+    /* 毛玻璃改为实色表面 */
+    --glass-bg: #FFFFFF;
+    --glass-header-bg: #FFFFFF;
+    --glass-border: #E4E4E7;
+    --glass-header-border: #E4E4E7;
+    --glass-border-hover: #D4D4D8;
+    --glass-shadow: none;
+    --glass-backdrop-blur: 0px;
+    --dialog-backdrop-blur: 0px;
+    --dialog-surface-bg-color: #FFFFFF;
+    --mobile-action-sheet-bg: #FFFFFF;
+
+    /* 上传页 */
+    --upload-list-file-icon-color: #71717A;
+    --el-upload-dragger-bg-color: #FFFFFF;
+    --el-upload-dragger-border: 1px dashed #D4D4D8;
+    --el-upload-dragger-hover-box-shadow: none;
+    --el-upload-dragger-uniform-color: #18181B;
+    --el-icon--upload-color: #A1A1AA;
+    --upload-card-effect-color: transparent;
+    --upload-card-effect-highlight-color: transparent;
+    --upload-card-hover-glow-bg: none;
+    --upload-text-color: #71717A;
+    --upload-header-color: #18181B;
+    --upload-main-title-color: #18181B;
+    --upload-title-text-color: #A1A1AA;
+    --upload-title-underline-bg: transparent;
+    --upload-action-copy-color: #3F3F46;
+    --upload-action-retry-color: #3F3F46;
+    --upload-action-danger-color: #B91C1C;
+    --file-name-bg: #FAFAFA;
+    --file-name-border: #E4E4E7;
+    --upload-list-item-border-color: #E4E4E7;
+    --modern-action-group-bg: #FFFFFF;
+    --modern-action-group-border: #E4E4E7;
+    --toolbar-button-bg-color: #FFFFFF;
+    --toolbar-button-color: #52525B;
+
+    /* 登录、页脚、其它 */
+    --login-title-color: #18181B;
+    --login-title-glow-color: transparent;
+    --password-input-bg-color: #FFFFFF;
+    --page-footer-text-color: #A1A1AA;
+    --page-footer-name-color: #71717A;
+    --logo-glow-color: transparent;
+    --tabs-switcher-current-bg: #F4F4F5;
+    --skeleton-bg-color: #F4F4F5;
+    --skeleton-shimmer-color: #F4F4F5;
+    --admin-dashborad-stats-bg-color: #FFFFFF;
+    --admin-dashboard-imgcard-bg-color: #FFFFFF;
+    --admin-dashboard-btn-bg-color: #FFFFFF;
+}
+
+.dark {
+    --bg-color: #0B0B0C;
+    --admin-container-bg-color: #0B0B0C;
+    --el-bg-color-page: #0B0B0C;
+    --qt-surface: #141416;
+    --qt-border: #26262A;
+    --qt-border-strong: #3F3F46;
+
+    /* 深色下主色用中灰，保证白色文字、勾选标记仍清晰 */
+    --primary-color: #52525B;
+    --primary-color-accent: #71717A;
+    --el-color-primary: #52525B;
+    --el-color-primary-rgb: 82, 82, 91;
+    --el-color-primary-light-3: #71717A;
+    --el-color-primary-light-5: #3F3F46;
+    --el-color-primary-light-7: #2E2E33;
+    --el-color-primary-light-8: #232327;
+    --el-color-primary-light-9: #1A1A1D;
+    --el-color-primary-dark-2: #A1A1AA;
+
+    --el-text-color-primary: #F4F4F5;
+    --el-text-color-regular: #D4D4D8;
+    --el-text-color-secondary: #A1A1AA;
+    --el-text-color-placeholder: #71717A;
+    --text-color: #F4F4F5;
+    --text-color-secondary: #A1A1AA;
+    --icon-color: #A1A1AA;
+    --placeholder-color: #71717A;
+    --login-input-icon-color: #71717A;
+
+    --el-border-color: #3F3F46;
+    --el-border-color-light: #2E2E33;
+    --el-border-color-lighter: #26262A;
+    --el-border-color-extra-light: #1C1C1F;
+    --el-fill-color: #1C1C1F;
+    --el-fill-color-light: #18181B;
+    --el-fill-color-lighter: #141416;
+    --el-fill-color-blank: #141416;
+
+    --glass-bg: #141416;
+    --glass-header-bg: #141416;
+    --glass-border: #26262A;
+    --glass-header-border: #26262A;
+    --glass-border-hover: #3F3F46;
+    --dialog-surface-bg-color: #141416;
+    --dialog-bg-color: #141416;
+    --popper-bg-color: #141416;
+    --mobile-action-sheet-bg: #141416;
+
+    --upload-list-file-icon-color: #A1A1AA;
+    --el-upload-dragger-bg-color: #141416;
+    --el-upload-dragger-border: 1px dashed #3F3F46;
+    --el-upload-dragger-uniform-color: #E4E4E7;
+    --el-icon--upload-color: #71717A;
+    --upload-text-color: #A1A1AA;
+    --upload-header-color: #F4F4F5;
+    --upload-main-title-color: #F4F4F5;
+    --upload-title-text-color: #71717A;
+    --upload-action-copy-color: #D4D4D8;
+    --upload-action-retry-color: #D4D4D8;
+    --upload-action-danger-color: #F87171;
+    --file-name-bg: #18181B;
+    --file-name-border: #26262A;
+    --upload-list-item-border-color: #26262A;
+    --modern-action-group-bg: #141416;
+    --modern-action-group-border: #26262A;
+    --toolbar-button-bg-color: #141416;
+    --toolbar-button-color: #A1A1AA;
+
+    --login-title-color: #F4F4F5;
+    --password-input-bg-color: #0B0B0C;
+    --page-footer-text-color: #52525B;
+    --page-footer-name-color: #71717A;
+    --tabs-switcher-current-bg: #1C1C1F;
+    --skeleton-bg-color: #1C1C1F;
+    --skeleton-shimmer-color: #1C1C1F;
+    --admin-dashborad-stats-bg-color: #141416;
+    --admin-dashboard-imgcard-bg-color: #141416;
+    --admin-dashboard-btn-bg-color: #141416;
+    --image-preview-filter: none;
+}
+
+/* ========== 2. 全局 ========== */
+
+html body,
+#app {
+    font-family: var(--qt-font);
+}
+
+html.entry-loading { background: #FAFAFA; }
+html.entry-loading.dark { background: #0B0B0C; }
+
+/* 关闭壁纸：页面始终使用纯色底 */
+.background-image1,
+.background-image2 {
+    display: none !important;
+}
+html body.wallpaper-active {
+    background-color: var(--bg-color) !important;
+}
+html body.wallpaper-active .wallpaper-background-active {
+    background-color: var(--bg-color) !important;
+}
+
+/* 去掉所有毛玻璃模糊 */
+html body *,
+html body *::before,
+html body *::after {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+
+/* 悬停不再放大、旋转或上浮，只保留颜色变化 */
+.logo--hover-enabled:hover,
+.toggle-dark:hover,
+.language-switcher:hover,
+.toggle-dark-button:hover,
+.upload-method-button:hover,
+.more-dropdown .more-button:hover,
+.mobile-more-button:hover,
+.directory-tree-trigger:hover,
+.quick-toolbar-button:hover,
+.info-container:hover,
+.paste-card-upload-button:hover,
+.footer-link-icon:hover,
+.back-button:hover,
+.overview-card:hover,
+.legend-item:hover,
+.submit:not(.is-loading):hover,
+.submit:not(.is-loading):focus {
+    transform: none !important;
+    filter: none !important;
+    box-shadow: none !important;
+}
+
+/* ========== 3. 各页面 ========== */
+
+/* 启动加载页：去掉小鸭子动画，只留站点名 */
+.entry-loader-duck-travel,
+.entry-duck-ripples {
+    display: none !important;
+}
+.entry-loader-name {
+    font-family: var(--qt-font) !important;
+    font-weight: 500 !important;
+    letter-spacing: 0 !important;
+}
+
+/* 上传页标题：系统字体、静止、无光晕 */
+.header .title {
+    font-family: var(--qt-font) !important;
+    font-size: 1.75rem !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.01em !important;
+    animation: none !important;
+    text-shadow: none !important;
+    cursor: default;
+}
+.header .title:hover {
+    transform: none !important;
+    filter: none !important;
+}
+.header .title::after,
+.header .title .title-crayon-text {
+    display: none !important;
+}
+.header .title:hover .title-base-text {
+    opacity: 1 !important;
+}
+.header .main-title {
+    filter: none !important;
+}
+
+/* 上传卡片：去掉鼠标光晕、星点、旋转流光 */
+.upload-card-glow,
+.el-upload-dragger::before,
+.el-upload-dragger::after,
+.upload-card.is-uploading::before,
+.paste-card.is-uploading::before {
+    display: none !important;
+}
+.upload-card,
+.paste-card {
+    background-color: var(--qt-surface) !important;
+    border: 1px solid var(--qt-border) !important;
+    box-shadow: none !important;
+}
+.upload-card.is-uploading,
+.paste-card.is-uploading {
+    border-color: var(--qt-border-strong) !important;
+}
+.el-upload-dragger {
+    transition: border-color 0.15s ease, background-color 0.15s ease !important;
+}
+.el-upload-dragger:hover {
+    border-color: var(--qt-border-strong) !important;
+}
+.modern-action-btn::before {
+    display: none !important;
+}
+
+/* 上传列表：去掉进度条条纹和输入框流光 */
+.el-progress-bar__inner::before,
+.upload-list-item-url .el-input__wrapper.is-focus::before {
+    display: none !important;
+}
+.upload-list-item-url .el-input.is-focus .el-input-group__prepend {
+    animation: none !important;
+}
+
+/* 登录页：实色卡片、系统字体标题、去掉划光 */
+.login-container {
+    background-color: var(--qt-surface) !important;
+    border: 1px solid var(--qt-border) !important;
+    border-radius: 12px !important;
+    box-shadow: none !important;
+}
+.login-title {
+    font-family: var(--qt-font) !important;
+    font-size: 1.6rem !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.01em !important;
+    text-shadow: none !important;
+    cursor: default;
+}
+.password-input .el-input__wrapper::before {
+    display: none !important;
+}
+
+/* 系统状态页：时钟换成等宽字体，去掉呼吸光点 */
+.status-hero-time,
+.status-hero-time.is-font-ready {
+    font-family: var(--qt-mono) !important;
+    letter-spacing: 0 !important;
+}
+.system-health-dot::after {
+    animation: none !important;
+    display: none !important;
+}
+
+/* 404 / 拦截 / 白名单提示页：去掉漂浮图形和跳动图标 */
+.floating-shape {
+    display: none !important;
+}
+.error-number span,
+.floating-image,
+.ban-icon,
+.exclamation-icon,
+.shield-icon,
+.clock-icon {
+    animation: none !important;
+}
+
+/* 管理端：卡片、顶栏统一实色细边框 */
+.el-dialog,
+.el-message-box,
+.el-drawer,
+.el-dropdown__popper,
+.el-popper.is-light {
+    box-shadow: none !important;
+}
+
+/* 主按钮：浅色模式墨黑，深色模式反转为浅灰底深色字 */
+.login .submit:not(.is-loading) {
+    width: 100% !important;
+    max-width: 480px;
+    height: 44px !important;
+    font-size: 1rem !important;
+    font-weight: 500 !important;
+    letter-spacing: 0.08em !important;
+    border-radius: 8px !important;
+    transition: background-color 0.15s ease !important;
+}
+@media (max-width: 768px) {
+    .login .submit:not(.is-loading) { width: 80% !important; }
+}
+.dark .el-button--primary {
+    --el-button-bg-color: #E4E4E7;
+    --el-button-border-color: #E4E4E7;
+    --el-button-text-color: #18181B;
+    --el-button-hover-bg-color: #FFFFFF;
+    --el-button-hover-border-color: #FFFFFF;
+    --el-button-hover-text-color: #18181B;
+    --el-button-active-bg-color: #D4D4D8;
+    --el-button-active-border-color: #D4D4D8;
+    --el-button-active-text-color: #18181B;
+}
+.dark .login .submit:not(.is-loading) {
+    background-color: #E4E4E7 !important;
+    color: #18181B !important;
+}
+.dark .login .submit:not(.is-loading):hover {
+    background-color: #FFFFFF !important;
+}
+.login .submit:not(.is-loading):hover {
+    background-color: #3F3F46;
+}
+
+/* 404 / 拦截 / 白名单提示页：统一成安静的说明卡片 */
+.error-number {
+    font-size: 4.5rem !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.02em;
+    text-shadow: none !important;
+    gap: 0.25rem !important;
+}
+.error-number span,
+.error-number .zero {
+    color: var(--el-text-color-primary) !important;
+    -webkit-text-fill-color: currentColor !important;
+}
+.error-image {
+    display: none !important;
+}
+.error-title,
+.status-title {
+    font-size: 1.5rem !important;
+    font-weight: 600 !important;
+    color: var(--el-text-color-primary) !important;
+}
+.not-found-content .action-btn,
+.blocked-content .action-btn,
+.whitelist-content .action-btn {
+    border-radius: 8px !important;
+    font-weight: 500 !important;
+    transition: background-color 0.15s ease, color 0.15s ease !important;
+}
+.not-found-content .primary-btn,
+.blocked-content .primary-btn,
+.whitelist-content .primary-btn {
+    background: var(--el-text-color-primary) !important;
+    color: var(--bg-color) !important;
+}
+.not-found-content .secondary-btn,
+.blocked-content .secondary-btn,
+.whitelist-content .secondary-btn {
+    background: transparent !important;
+    color: var(--el-text-color-regular) !important;
+    border: 1px solid var(--qt-border) !important;
+}
+.quick-link {
+    color: var(--el-text-color-secondary) !important;
+    background: transparent !important;
+    border: 1px solid var(--qt-border) !important;
+    border-radius: 8px !important;
+}
+.quick-link:hover {
+    color: var(--el-text-color-primary) !important;
+    border-color: var(--qt-border-strong) !important;
+    background: transparent !important;
+}
+.back-button-wrapper {
+    top: 16px !important;
+    right: 16px !important;
+}
+.back-button:hover {
+    background: var(--el-fill-color) !important;
+    color: var(--el-text-color-primary) !important;
+}
+.ban-icon,
+.exclamation-icon,
+.shield-icon,
+.clock-icon {
+    filter: none !important;
+    text-shadow: none !important;
+}
