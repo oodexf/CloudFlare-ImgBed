@@ -486,3 +486,131 @@ html body *::after {
     filter: none !important;
     text-shadow: none !important;
 }
+
+/* ========== 4. 动效：以浮现和淡出为主 ========== */
+/* 只用透明度和极小的上移，不缩放、不旋转、不弹跳 */
+
+:root {
+    --qt-ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+    --qt-ease-in: cubic-bezier(0.4, 0, 1, 1);
+    --qt-enter: 0.42s;
+    --qt-leave: 0.2s;
+}
+
+@keyframes qt-rise {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: none; }
+}
+@keyframes qt-fade-out {
+    from { opacity: 1; }
+    to   { opacity: 0; }
+}
+
+/* 页面进入：保留项目自带的逐块渐显，去掉飞入位移和缩放。
+   !important 声明优先于脚本动画，所以只剩透明度变化 */
+[data-entry],
+[data-entry-children] > * {
+    translate: none !important;
+    scale: none !important;
+}
+.scale {
+    animation: qt-rise var(--qt-enter) var(--qt-ease-out) backwards !important;
+}
+
+/* 对话框和确认框：浮现 / 淡出（覆盖 Element Plus 同名关键帧） */
+@keyframes dialog-fade-in {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: none; }
+}
+@keyframes dialog-fade-out {
+    from { opacity: 1; }
+    to   { opacity: 0; }
+}
+@keyframes msgbox-fade-in {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: none; }
+}
+
+/* 下拉、弹出框、提示：不再纵向展开，只淡入淡出 */
+html body .el-zoom-in-top-enter-active,
+html body .el-zoom-in-top-leave-active,
+html body .el-zoom-in-bottom-enter-active,
+html body .el-zoom-in-bottom-leave-active,
+html body .el-zoom-in-center-enter-active,
+html body .el-zoom-in-center-leave-active {
+    transition: opacity 0.18s ease !important;
+}
+html body .el-zoom-in-top-enter-from,
+html body .el-zoom-in-top-leave-active,
+html body .el-zoom-in-bottom-enter-from,
+html body .el-zoom-in-bottom-leave-active,
+html body .el-zoom-in-center-enter-from,
+html body .el-zoom-in-center-leave-active {
+    transform: none;
+}
+
+/* 顶部消息：从原地浮现，淡出离开 */
+html body .el-message-fade-enter-from,
+html body .el-message-fade-leave-to {
+    opacity: 0;
+    transform: translateY(-6px);
+}
+html body .el-message-fade-enter-from.is-bottom,
+html body .el-message-fade-leave-to.is-bottom {
+    transform: translateY(6px);
+}
+
+/* 列表增删：短距离浮现 */
+html body .el-list-enter-active,
+html body .el-list-leave-active {
+    transition: opacity 0.3s ease, transform 0.3s var(--qt-ease-out) !important;
+}
+html body .el-list-enter-from,
+html body .el-list-leave-to {
+    transform: translateY(6px) !important;
+}
+
+/* 项目自带的小过渡：统一成透明度加轻微位移 */
+.icon-fade-enter-active,
+.icon-fade-leave-active {
+    transition: opacity 0.2s ease !important;
+}
+.icon-fade-enter-from,
+.icon-fade-leave-to {
+    opacity: 0 !important;
+    scale: none !important;
+    rotate: none !important;
+}
+.fade-up-enter-active,
+.fade-slide-enter-active,
+.dropdown-fade-enter-active {
+    transition: opacity var(--qt-enter) var(--qt-ease-out), transform var(--qt-enter) var(--qt-ease-out), translate var(--qt-enter) var(--qt-ease-out) !important;
+}
+.fade-up-leave-active,
+.fade-slide-leave-active,
+.dropdown-fade-leave-active {
+    transition: opacity var(--qt-leave) var(--qt-ease-in), transform var(--qt-leave) var(--qt-ease-in), translate var(--qt-leave) var(--qt-ease-in) !important;
+}
+.floating-save-btn.fade-up-enter-from,
+.floating-save-btn.fade-up-leave-to {
+    translate: 0 6px !important;
+}
+.fade-slide-enter-from,
+.dropdown-fade-enter-from {
+    transform: translateY(4px) !important;
+}
+.fade-slide-leave-to,
+.dropdown-fade-leave-to {
+    transform: none !important;
+}
+.batch-toolbar-enter-from,
+.batch-toolbar-leave-to {
+    transform: translateX(-50%) translateY(6px) !important;
+}
+
+/* 系统设置了“减少动态效果”时，关掉以上动画 */
+@media (prefers-reduced-motion: reduce) {
+    .scale {
+        animation: none !important;
+    }
+}
