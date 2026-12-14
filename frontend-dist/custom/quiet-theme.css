@@ -506,9 +506,12 @@ html body *::after {
     to   { opacity: 0; }
 }
 
-/* 页面进入：加载页淡出后，内容轻轻浮现。只在进入时生效，结束后不留 transform */
-html:not(.entry-loading) #app > * {
-    animation: qt-rise 0.5s var(--qt-ease-out) backwards;
+/* 页面进入：保留项目自带的逐块渐显，去掉飞入位移和缩放。
+   !important 声明优先于脚本动画，所以只剩透明度变化 */
+[data-entry],
+[data-entry-children] > * {
+    translate: none !important;
+    scale: none !important;
 }
 .scale {
     animation: qt-rise var(--qt-enter) var(--qt-ease-out) backwards !important;
@@ -607,7 +610,6 @@ html body .el-list-leave-to {
 
 /* 系统设置了“减少动态效果”时，关掉以上动画 */
 @media (prefers-reduced-motion: reduce) {
-    html:not(.entry-loading) #app > *,
     .scale {
         animation: none !important;
     }
