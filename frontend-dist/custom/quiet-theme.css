@@ -13,8 +13,11 @@
 /* ========== 1. 设计令牌 ========== */
 
 :root {
-    --qt-font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB",
-        "Microsoft YaHei", "Noto Sans SC", "Helvetica Neue", Arial, sans-serif;
+    /* 主要文字用衬线体：西文 Charter/Georgia，中文宋体（思源宋体优先） */
+    --qt-font: "Iowan Old Style", Charter, "Palatino Linotype", Palatino, Georgia,
+        "Noto Serif SC", "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", STSong,
+        SimSun, serif;
+    --el-font-family: var(--qt-font);
     --qt-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
 
     /* 中性灰阶（zinc） */
@@ -194,8 +197,16 @@
 /* ========== 2. 全局 ========== */
 
 html body,
-#app {
-    font-family: var(--qt-font);
+#app,
+#app .container,
+.el-message .el-message__content {
+    font-family: var(--qt-font) !important;
+}
+button,
+input,
+textarea,
+select {
+    font-family: inherit;
 }
 
 html.entry-loading { background: #FAFAFA; }
