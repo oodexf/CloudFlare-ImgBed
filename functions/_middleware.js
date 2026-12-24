@@ -1,3 +1,4 @@
+import { injectAssetCdnHtml } from './utils/assetCdn.js';
 import { withProjectHeaders } from './utils/projectHeaders.js';
 import { injectCustomTheme } from './utils/customTheme.js';
 
@@ -6,5 +7,7 @@ import { injectCustomTheme } from './utils/customTheme.js';
 export async function onRequest(context) {
     const runtime = context.data.serverRuntime;
     context.env.SERVER_RUNTIME = runtime === 'node' || runtime === 'worker' ? runtime : 'pages';
-    return withProjectHeaders(injectCustomTheme(await context.next()));
+    const response = await context.next();
+    const injected = !runtime ? await injectAssetCdnHtml(context, response) : response;
+    return withProjectHeaders(injectCustomTheme(injected));
 }
