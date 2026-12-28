@@ -16,7 +16,8 @@ import { lookup as dnsLookup } from 'dns/promises';
 import { SqliteD1 } from './sqliteD1.js';
 import { LocalR2Storage } from './r2Storage.js';
 import { dockerImageProcessor } from './imageProcessor.js';
-import { startExpiryCleanupTimer } from './expiryCleanup.js';
+import { startMaintenanceTimer } from './maintenance.js';
+import { prepareUploadForm } from './uploadForm.js';
 import { injectAssetCdnHtml } from '../../functions/utils/assetCdn.js';
 import { withProjectHeaders } from '../../functions/utils/projectHeaders.js';
 
@@ -378,6 +379,7 @@ app.all('*', async (c, next) => {
             } catch (e) {
                 // 获取 IP 失败不影响请求处理
             }
+            prepareUploadForm(request, pathname);
             const response = await handleFunctionRequest(request, pathname);
             if (response) {
                 return response;
@@ -441,11 +443,12 @@ serve({
     console.log(`Mode: Docker (Native Node.js)`);
 });
 
-// ==================== 文件有效期清理 ====================
+// ==================== 定时维护 ====================
 
-const { runExpiryCleanupJob } = await import(pathToFileURL(join(FUNCTIONS_DIR, 'utils', 'fileExpiryService.js')).href);
-startExpiryCleanupTimer({
-    runExpiryCleanupJob,
+const { runMaintenanceJob } = await import(pathToFileURL(join(FUNCTIONS_DIR, 'utils', 'maintenanceService.js')).href);
+startMaintenanceTimer({
+    runMaintenanceJob,
     createEnv,
-    intervalMinutes: Number(process.env.EXPIRY_CLEANUP_INTERVAL_MINUTES ?? 10),
+    cronExpression: process.env.MAINTENANCE_CRON,
+    intervalMinutes: process.env.EXPIRY_CLEANUP_INTERVAL_MINUTES,
 });
