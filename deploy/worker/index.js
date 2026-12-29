@@ -5,13 +5,16 @@ import { injectAssetCdnHtml } from '../../functions/utils/assetCdn.js';
 import { injectCustomTheme } from '../../functions/utils/customTheme.js';
 import { withProjectHeaders } from '../../functions/utils/projectHeaders.js';
 import { runMaintenanceJob } from '../../functions/utils/maintenanceService.js';
+import { needsBlockingCheck } from '../../database/migrate.js';
 
 export default {
     async fetch(request, env, ctx) {
         const waitUntil = ctx.waitUntil.bind(ctx);
         const data = { serverRuntime: 'worker' };
-        const response = await dispatch(routes, request, env, data, waitUntil, (run, isServable) =>
-            maybeServeFromCache(request, ctx, run, isServable));
+        // 首次阻塞检查前不能让 Worker 缓存绕过根中间件。
+        const serveCached = needsBlockingCheck(env) ? undefined :
+            (run, isServable) => maybeServeFromCache(request, ctx, run, isServable);
+        const response = await dispatch(routes, request, env, data, waitUntil, serveCached);
         if (response) return withProjectHeaders(response);
         if (!env.ASSETS) return withProjectHeaders(new Response('Not Found', { status: 404 }));
 
