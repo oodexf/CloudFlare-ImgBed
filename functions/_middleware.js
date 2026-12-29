@@ -43,5 +43,6 @@ export async function onRequest(context) {
     }
     const response = await context.next();
     const injected = !runtime ? await injectAssetCdnHtml(context, response) : response;
-    return withProjectHeaders(injectCustomTheme(injected));
+    // fork 自有：注入极简主题。上游测试会把导入替换成 mock，那时这里为空，原样返回。
+    return withProjectHeaders(injectCustomTheme?.(injected) ?? injected);
 }
