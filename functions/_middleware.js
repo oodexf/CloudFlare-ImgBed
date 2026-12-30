@@ -1,6 +1,6 @@
+import { requestRuntime, runtimeCapabilities } from '../deploy/common/runtime.js';
 import { injectAssetCdnHtml } from './utils/assetCdn.js';
 import { withProjectHeaders } from './utils/projectHeaders.js';
-import { injectCustomTheme } from './utils/customTheme.js';
 import { prepareRuntimeDatabase } from '../database/migrate.js';
 import { migrationUnavailable } from './utils/migrationResponse.js';
 import { databaseFailure } from './utils/database/errors.js';
@@ -17,16 +17,13 @@ function canAccessDuringMigration(context, progress) {
     return false;
 }
 
-// 自定义适配器通过请求上下文声明平台；Pages 使用原生 Functions 入口。
-// 覆盖同名环境变量，避免用户配置将 Pages/Workers 误判为 Node。
 export async function onRequest(context) {
-    const runtime = context.data.serverRuntime;
-    context.env.SERVER_RUNTIME = ['node', 'worker', 'edgeone'].includes(runtime) ? runtime : 'pages';
-    const configured = context.env.img_url?.get || context.env.img_d1?.prepare;
+    context.env.SERVER_RUNTIME = requestRuntime(context.data);
+    const { handlesStaticAssets } = runtimeCapabilities(context.env);
     // Pages 的根中间件也覆盖前端页面与静态资源。数据库不可用时仍须能加载页面。
-    const asset = context.env.SERVER_RUNTIME === 'pages' &&
+    const asset = handlesStaticAssets &&
         !/^\/(api|file|upload|random|dav)(\/|$)/i.test(new URL(context.request.url).pathname);
-    if (configured && !asset) {
+    if (!asset) {
         let pending;
         try {
             pending = await prepareRuntimeDatabase(context.env);
@@ -42,7 +39,6 @@ export async function onRequest(context) {
         }
     }
     const response = await context.next();
-    const injected = !runtime ? await injectAssetCdnHtml(context, response) : response;
-    // fork 自有：注入极简主题。上游测试会把导入替换成 mock，那时这里为空，原样返回。
-    return withProjectHeaders(injectCustomTheme?.(injected) ?? injected);
+    const injected = handlesStaticAssets ? await injectAssetCdnHtml(context, response) : response;
+    return withProjectHeaders(injected);
 }
